@@ -1,0 +1,302 @@
+# Glass Home — Apple Home–style Lovelace dashboard
+#
+# Requires (all via HACS > Frontend):
+#   - card-mod            (frosted glass blur, applied by themes/glass_home.yaml)
+#   - mushroom             (rounded tile cards used throughout)
+#   - mini-graph-card       (used on the Climate view for temperature history)
+#   - bar-card              (optional, used for the humidity bar on Climate)
+#
+# Install this file:
+#   Settings > Dashboards > + Add Dashboard > "New dashboard from scratch"
+#   > overflow menu (⋮) > Edit in YAML > paste this file's contents.
+#   Or reference it directly as a YAML-mode dashboard in configuration.yaml:
+#     lovelace:
+#       dashboards:
+#         glass-home:
+#           mode: yaml
+#           title: Home
+#           icon: mdi:apple
+#           filename: dashboards/home.yaml
+#
+# >>> REPLACE ALL ENTITY IDS BELOW WITH YOUR OWN <<<
+# Every entity id here is a placeholder grouped by room/domain so you can
+# find-and-replace quickly (e.g. `light.living_room` -> your real entity).
+# Anywhere you don't have a matching entity, delete that card/row.
+
+title: Home
+views:
+  # =====================================================================
+  # HOME — favorites strip + room grid, mirrors the Apple Home landing page
+  # =====================================================================
+  - title: Home
+    path: home
+    icon: mdi:home-variant
+    type: sections
+    max_columns: 4
+    cards: []
+    sections:
+      - type: grid
+        cards:
+          - type: custom:mushroom-title-card
+            title: Good morning
+            subtitle: "{{ states('sensor.home_status') if states('sensor.home_status') not in ['unknown','unavailable'] else 'Everything looks good' }}"
+
+          # ---- Favorites: quick toggles for the things you touch daily ----
+          - type: custom:mushroom-chips-card
+            alignment: start
+            chips:
+              - type: template
+                icon: mdi:lightbulb-group
+                icon_color: "#ffd60a"
+                content: "{{ states.light | selectattr('state','eq','on') | list | count }} on"
+                tap_action:
+                  action: navigate
+                  navigation_path: /glass-home/lights
+              - type: alarm-control-panel
+                entity: alarm_control_panel.home
+                icon_color_on: "#ff453a"
+                icon_color_off: "#30d158"
+              - type: entity
+                entity: climate.living_room_thermostat
+                icon: mdi:thermometer
+              - type: entity
+                entity: lock.front_door
+                icon: mdi:lock
+              - type: entity
+                entity: cover.living_room_blinds
+                icon: mdi:blinds
+
+      - type: grid
+        cards:
+          # ---- Room tiles: big glass cards, tap = open room, icon = toggle ----
+          - type: custom:mushroom-template-card
+            primary: Living Room
+            secondary: >-
+              {{ states('sensor.living_room_temperature') }}° ·
+              {{ states.light | selectattr('entity_id','in',['light.living_room']) | selectattr('state','eq','on') | list | count }} active
+            icon: mdi:sofa
+            icon_color: "{{ 'amber' if is_state('light.living_room','on') else 'grey' }}"
+            layout: vertical
+            fill_container: true
+            tap_action:
+              action: navigate
+              navigation_path: /glass-home/lights
+            hold_action:
+              action: more-info
+              entity: light.living_room
+            icon_action:
+              action: toggle
+              entity: light.living_room
+            card_mod:
+              style: |
+                ha-card { min-height: 140px; }
+
+          - type: custom:mushroom-template-card
+            primary: Bedroom
+            secondary: >-
+              {{ states('sensor.bedroom_temperature') }}° ·
+              {{ 'On' if is_state('light.bedroom','on') else 'Off' }}
+            icon: mdi:bed
+            icon_color: "{{ 'amber' if is_state('light.bedroom','on') else 'grey' }}"
+            layout: vertical
+            fill_container: true
+            tap_action:
+              action: navigate
+              navigation_path: /glass-home/lights
+            icon_action:
+              action: toggle
+              entity: light.bedroom
+            card_mod:
+              style: |
+                ha-card { min-height: 140px; }
+
+          - type: custom:mushroom-template-card
+            primary: Kitchen
+            secondary: >-
+              {{ states('sensor.kitchen_temperature') }}° ·
+              {{ 'On' if is_state('light.kitchen','on') else 'Off' }}
+            icon: mdi:countertop
+            icon_color: "{{ 'amber' if is_state('light.kitchen','on') else 'grey' }}"
+            layout: vertical
+            fill_container: true
+            tap_action:
+              action: navigate
+              navigation_path: /glass-home/lights
+            icon_action:
+              action: toggle
+              entity: light.kitchen
+            card_mod:
+              style: |
+                ha-card { min-height: 140px; }
+
+          - type: custom:mushroom-template-card
+            primary: Office
+            secondary: >-
+              {{ states('sensor.office_temperature') }}° ·
+              {{ 'On' if is_state('light.office','on') else 'Off' }}
+            icon: mdi:desk
+            icon_color: "{{ 'amber' if is_state('light.office','on') else 'grey' }}"
+            layout: vertical
+            fill_container: true
+            tap_action:
+              action: navigate
+              navigation_path: /glass-home/lights
+            icon_action:
+              action: toggle
+              entity: light.office
+            card_mod:
+              style: |
+                ha-card { min-height: 140px; }
+
+      - type: grid
+        cards:
+          # ---- Scenes strip ----
+          - type: heading
+            heading: Scenes
+            heading_style: title
+          - type: custom:mushroom-template-card
+            primary: Good Morning
+            icon: mdi:weather-sunset-up
+            layout: vertical
+            tap_action:
+              action: call-service
+              service: scene.turn_on
+              target:
+                entity_id: scene.good_morning
+          - type: custom:mushroom-template-card
+            primary: Movie Time
+            icon: mdi:movie-open
+            layout: vertical
+            tap_action:
+              action: call-service
+              service: scene.turn_on
+              target:
+                entity_id: scene.movie_time
+          - type: custom:mushroom-template-card
+            primary: Good Night
+            icon: mdi:weather-night
+            layout: vertical
+            tap_action:
+              action: call-service
+              service: scene.turn_on
+              target:
+                entity_id: scene.good_night
+          - type: custom:mushroom-template-card
+            primary: Away
+            icon: mdi:door-closed-lock
+            layout: vertical
+            tap_action:
+              action: call-service
+              service: scene.turn_on
+              target:
+                entity_id: scene.away
+
+  # =====================================================================
+  # LIGHTS — every light grouped by room, big glass sliders
+  # =====================================================================
+  - title: Lights
+    path: lights
+    icon: mdi:lightbulb-group
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Living Room
+          - type: custom:mushroom-light-card
+            entity: light.living_room
+            show_brightness_control: true
+            show_color_control: true
+            collapsible_controls: true
+
+          - type: heading
+            heading: Bedroom
+          - type: custom:mushroom-light-card
+            entity: light.bedroom
+            show_brightness_control: true
+            show_color_control: true
+            collapsible_controls: true
+
+          - type: heading
+            heading: Kitchen
+          - type: custom:mushroom-light-card
+            entity: light.kitchen
+            show_brightness_control: true
+            collapsible_controls: true
+
+          - type: heading
+            heading: Office
+          - type: custom:mushroom-light-card
+            entity: light.office
+            show_brightness_control: true
+            collapsible_controls: true
+
+  # =====================================================================
+  # CLIMATE — big dial-style thermostat cards + humidity/temp history
+  # =====================================================================
+  - title: Climate
+    path: climate
+    icon: mdi:thermostat
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: custom:mushroom-climate-card
+            entity: climate.living_room_thermostat
+            show_temperature_control: true
+            hvac_modes:
+              - "off"
+              - heat
+              - cool
+              - heat_cool
+
+          - type: custom:mini-graph-card
+            entities:
+              - entity: sensor.living_room_temperature
+                name: Temperature
+              - entity: sensor.living_room_humidity
+                name: Humidity
+                y_axis: secondary
+            hours_to_show: 24
+            points_per_hour: 2
+            line_width: 3
+            animate: true
+            card_mod:
+              style: |
+                ha-card { padding: 12px; }
+
+  # =====================================================================
+  # SECURITY — locks, cameras, alarm
+  # =====================================================================
+  - title: Security
+    path: security
+    icon: mdi:shield-home
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: custom:mushroom-alarm-control-panel-card
+            entity: alarm_control_panel.home
+            states:
+              - armed_home
+              - armed_away
+              - disarmed
+
+          - type: custom:mushroom-lock-card
+            entity: lock.front_door
+
+          - type: custom:mushroom-lock-card
+            entity: lock.back_door
+
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.front_door
+            icon: mdi:door
+
+          - type: picture-entity
+            entity: camera.front_door
+            camera_view: live
+            show_state: false
+            show_name: true
+            card_mod:
+              style: |
+                ha-card { border-radius: 22px; overflow: hidden; }

@@ -1,0 +1,143 @@
+# Glass Home theme(s) — Apple Home–style glassmorphism for Home Assistant
+#
+# Requires the "card-mod" custom integration (installed via HACS) so the
+# `card-mod-theme` block below can inject the frosted-glass CSS globally.
+# Without card-mod, everything except the blur/translucency still works
+# (colors, radii, shadows) — you just get flat translucent cards instead
+# of a true backdrop blur.
+#
+# Install:
+#   1. HACS > Frontend > install "card-mod"
+#   2. Settings > Devices & Services > Add Integration > "card-mod"
+#      (this is what turns on the `card-mod-theme` key below)
+#   3. Copy this file to <config>/themes/glass_home.yaml
+#   4. configuration.yaml:
+#        frontend:
+#          themes: !include_dir_merge_named themes
+#   5. Settings > Appearance > Theme > "Glass Home (Dark)"
+
+"Glass Home (Dark)":
+  # ---- Core palette --------------------------------------------------
+  primary-color: "#0a84ff"
+  accent-color: "#64d2ff"
+  dark-primary-color: "#0a84ff"
+  light-primary-color: "#409cff"
+
+  primary-background-color: "#000000"
+  secondary-background-color: "#0b0b0d"
+  primary-text-color: "#f5f5f7"
+  secondary-text-color: "rgba(235, 235, 245, 0.6)"
+  disabled-text-color: "rgba(235, 235, 245, 0.3)"
+  divider-color: "rgba(255, 255, 255, 0.08)"
+
+  # App background: soft multi-tone radial gradient (mirrors the Home app's
+  # subtle color wash behind the room grid) instead of flat black.
+  lovelace-background: >-
+    radial-gradient(circle at 15% 0%, rgba(88, 86, 214, 0.35) 0%, rgba(0,0,0,0) 45%),
+    radial-gradient(circle at 85% 10%, rgba(10, 132, 255, 0.30) 0%, rgba(0,0,0,0) 40%),
+    radial-gradient(circle at 50% 100%, rgba(191, 90, 242, 0.20) 0%, rgba(0,0,0,0) 55%),
+    #000000
+
+  # ---- Glass card surface --------------------------------------------
+  card-background-color: "rgba(28, 28, 32, 0.55)"
+  ha-card-background: "rgba(28, 28, 32, 0.55)"
+  ha-card-border-width: "1px"
+  ha-card-border-color: "rgba(255, 255, 255, 0.12)"
+  ha-card-border-radius: "22px"
+  ha-card-box-shadow: >-
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06)
+
+  # ---- Mushroom card variables (used by the dashboard below) ---------
+  mush-card-background: "rgba(28, 28, 32, 0.55)"
+  mush-card-border-radius: "22px"
+  mush-icon-border-radius: "14px"
+  mush-title-font-weight: "600"
+  mush-rgb-on: "10, 132, 255"
+  mush-rgb-off: "142, 142, 147"
+
+  # ---- App bar / toolbar ----------------------------------------------
+  app-header-background-color: "rgba(0, 0, 0, 0.6)"
+  app-header-text-color: "#f5f5f7"
+  sidebar-background-color: "rgba(20, 20, 22, 0.7)"
+  sidebar-text-color: "#f5f5f7"
+  sidebar-icon-color: "rgba(235, 235, 245, 0.6)"
+  sidebar-selected-icon-color: "#0a84ff"
+  sidebar-selected-text-color: "#0a84ff"
+
+  state-icon-color: "rgba(235, 235, 245, 0.6)"
+  state-icon-active-color: "#ffd60a"
+
+  # ---- card-mod: global frosted-glass blur ----------------------------
+  # This is what actually produces the "frosted glass" look: a real
+  # backdrop-filter blur on every card, plus a hairline top highlight
+  # like iOS translucent materials.
+  card-mod-theme: "Glass Home (Dark)"
+  card-mod-root: |
+    body {
+      background: var(--lovelace-background) !important;
+      background-attachment: fixed !important;
+    }
+    hui-view {
+      background: transparent !important;
+    }
+  card-mod-card: |
+    ha-card {
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    ha-card:active {
+      transform: scale(0.97);
+    }
+
+# Optional light variant, kept minimal — Apple Home's light mode is the
+# same structure with inverted glass (frosted white over a light wash).
+"Glass Home (Light)":
+  primary-color: "#0a84ff"
+  accent-color: "#007aff"
+  primary-background-color: "#f2f2f7"
+  secondary-background-color: "#e5e5ea"
+  primary-text-color: "#1c1c1e"
+  secondary-text-color: "rgba(60, 60, 67, 0.6)"
+  divider-color: "rgba(60, 60, 67, 0.1)"
+
+  lovelace-background: >-
+    radial-gradient(circle at 15% 0%, rgba(88, 86, 214, 0.12) 0%, rgba(0,0,0,0) 45%),
+    radial-gradient(circle at 85% 10%, rgba(10, 132, 255, 0.10) 0%, rgba(0,0,0,0) 40%),
+    #f2f2f7
+
+  card-background-color: "rgba(255, 255, 255, 0.55)"
+  ha-card-background: "rgba(255, 255, 255, 0.55)"
+  ha-card-border-width: "1px"
+  ha-card-border-color: "rgba(0, 0, 0, 0.06)"
+  ha-card-border-radius: "22px"
+  ha-card-box-shadow: >-
+    0 8px 32px rgba(0, 0, 0, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6)
+
+  mush-card-background: "rgba(255, 255, 255, 0.55)"
+  mush-card-border-radius: "22px"
+  mush-icon-border-radius: "14px"
+  mush-title-font-weight: "600"
+  mush-rgb-on: "10, 132, 255"
+  mush-rgb-off: "142, 142, 147"
+
+  card-mod-theme: "Glass Home (Light)"
+  card-mod-root: |
+    body {
+      background: var(--lovelace-background) !important;
+      background-attachment: fixed !important;
+    }
+    hui-view {
+      background: transparent !important;
+    }
+  card-mod-card: |
+    ha-card {
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    ha-card:active {
+      transform: scale(0.97);
+    }
